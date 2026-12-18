@@ -1,7 +1,7 @@
 use flate2::read::GzDecoder;
 use std::fs;
 use std::io::{self, Read};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use tar::Archive;
 
 use crate::backup::consolidate::expand_user_path;
@@ -157,16 +157,25 @@ fn extract_nested_tarball(
     let tar_gz_decoder = GzDecoder::new(cursor);
     let mut nested_tar = Archive::new(tar_gz_decoder);
 
+    let dest_dir = dest_path.parent().ok_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("Nested archive has no parent directory: {}", dest_path.display()),
+        )
+    })?;
+    fs::create_dir_all(dest_dir)?;
+
     for nested_entry in nested_tar.entries()? {
         let mut nested_entry = nested_entry?;
-        let nested_entry_path = nested_entry.path()?;
-        let nested_dest_path = dest_path.parent().unwrap().join(nested_entry_path);
-
-        if let Some(parent) = nested_dest_path.parent() {
-            fs::create_dir_all(parent)?;
+        // Reject absolute paths and `..` explicitly, then let unpack_in also
+        // refuse entries that would escape dest_dir through a symlink.
+        sanitize_archive_path(&nested_entry.path()?)?;
+        if !nested_entry.unpack_in(dest_dir)? {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "Nested archive entry escapes the restore directory",
+            ));
         }
-
-        nested_entry.unpack(nested_dest_path)?;
     }
 
     Ok(())
@@ -178,7 +187,7 @@ fn determine_restore_path(entry_path: &Path) -> io::Result<PathBuf> {
         .next()
         .and_then(|s| s.to_str())
         .unwrap_or("");
-    let actual_path = entry_path.iter().skip(1).collect::<PathBuf>();
+    let actual_path = sanitize_archive_path(&entry_path.iter().skip(1).collect::<PathBuf>())?;
 
     let home_dir = std::env::var("HOME").map(PathBuf::from).unwrap_or_default();
 
@@ -199,6 +208,25 @@ fn determine_restore_path(entry_path: &Path) -> io::Result<PathBuf> {
     Ok(base_path.join(actual_path))
 }
 
+/// Returns `path` if it is a plain relative path, so joining it onto a base
+/// directory cannot leave that directory. Rejects absolute paths and `..`.
+pub(crate) fn sanitize_archive_path(path: &Path) -> io::Result<PathBuf> {
+    let mut clean = PathBuf::new();
+    for component in path.components() {
+        match component {
+            Component::Normal(part) => clean.push(part),
+            Component::CurDir => {}
+            _ => {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    format!("Unsafe path in archive: {}", path.display()),
+                ))
+            }
+        }
+    }
+    Ok(clean)
+}
+
 fn collect_apps_list_from_entry<R: Read>(
     entry: &mut tar::Entry<R>,
     apps_list: &mut Vec<String>,
@@ -207,4 +235,76 @@ fn collect_apps_list_from_entry<R: Read>(
     entry.read_to_string(&mut content)?;
     apps_list.extend(content.lines().map(|line| line.trim().to_string()).filter(|l| !l.is_empty()));
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use flate2::write::GzEncoder;
+    use flate2::Compression;
+
+    #[test]
+    fn sanitize_accepts_relative_paths() {
+        assert_eq!(
+            sanitize_archive_path(Path::new("./a/b.txt")).unwrap(),
+            PathBuf::from("a/b.txt")
+        );
+    }
+
+    #[test]
+    fn sanitize_rejects_parent_and_absolute_paths() {
+        assert!(sanitize_archive_path(Path::new("../etc/passwd")).is_err());
+        assert!(sanitize_archive_path(Path::new("a/../../b")).is_err());
+        assert!(sanitize_archive_path(Path::new("/etc/passwd")).is_err());
+    }
+
+    #[test]
+    fn restore_path_rejects_traversal() {
+        assert!(determine_restore_path(Path::new("homeb/../../evil")).is_err());
+        assert!(determine_restore_path(Path::new("sshb/../authorized_keys")).is_err());
+    }
+
+    /// Builds a .tar.gz whose single entry has a raw (unvalidated) name.
+    fn tar_gz_with_entry(name: &[u8]) -> Vec<u8> {
+        let mut builder = tar::Builder::new(GzEncoder::new(Vec::new(), Compression::default()));
+        let data = b"pwned";
+        let mut header = tar::Header::new_gnu();
+        header.as_old_mut().name[..name.len()].copy_from_slice(name);
+        header.set_size(data.len() as u64);
+        header.set_mode(0o644);
+        header.set_cksum();
+        builder.append(&header, &data[..]).unwrap();
+        builder.into_inner().unwrap().finish().unwrap()
+    }
+
+    fn extract_from_bytes(dest_path: &Path, inner: Vec<u8>) -> io::Result<()> {
+        // Wrap the nested tarball as an entry of an outer archive.
+        let mut outer = tar::Builder::new(Vec::new());
+        let mut header = tar::Header::new_gnu();
+        header.set_size(inner.len() as u64);
+        header.set_mode(0o644);
+        header.set_cksum();
+        outer.append_data(&mut header, "homeb/home_backup.tar.gz", &inner[..]).unwrap();
+        let bytes = outer.into_inner().unwrap();
+        let mut archive = Archive::new(&bytes[..]);
+        let mut entry = archive.entries()?.next().unwrap()?;
+        extract_nested_tarball(dest_path, &mut entry)
+    }
+
+    #[test]
+    fn nested_extraction_blocks_traversal() {
+        let root = std::env::temp_dir().join(format!("pbar-test-{}", std::process::id()));
+        let home = root.join("home");
+        fs::create_dir_all(&home).unwrap();
+        let dest = home.join("home_backup.tar.gz");
+
+        let result = extract_from_bytes(&dest, tar_gz_with_entry(b"../escaped.txt"));
+        assert!(result.is_err());
+        assert!(!root.join("escaped.txt").exists());
+
+        extract_from_bytes(&dest, tar_gz_with_entry(b"docs/ok.txt")).unwrap();
+        assert_eq!(fs::read(home.join("docs/ok.txt")).unwrap(), b"pwned");
+
+        fs::remove_dir_all(&root).unwrap();
+    }
 }
