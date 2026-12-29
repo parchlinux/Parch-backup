@@ -35,6 +35,16 @@ pub struct ArchiveContents {
     pub home_dotfiles: HomeInfo,
     pub keys: KeysInfo,
     pub systemd_services: ComponentInfo,
+    pub wifib: NetworkInfo,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NetworkInfo {
+    pub included: bool,
+    #[serde(default)]
+    pub count: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file_path: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

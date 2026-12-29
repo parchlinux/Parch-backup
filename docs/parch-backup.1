@@ -58,13 +58,22 @@ Enable stream decryption for encrypted archives.
 .BI \-\-decrypt\-key " KEY"
 Passphrase for decrypting the archive.
 
+.TP
+.BI \-\-dest " PATH"
+Restore files to this folder without installing packages or importing Wi-Fi profiles.
+.TP
+.B \-\-overwrite
+Replace files in the destination.
+.TP
+.B \-\-preview
+Verify the archive and list the files without restoring.
 .SH EXAMPLES
 .TP
 Perform complete encrypted system backup to ~/Backups:
-.B parch-backup backup --apps --home --flatpak --keys --encrypt --encrypt-key "secret"
+.B parch-backup backup --apps --home --flatpak --keys --encrypt
 .TP
 Restore from an encrypted .pbar archive:
-.B parch-backup restore ~/Backups/backup-2026-08-02-13-30-00-ahkfe.pbar --decrypt --decrypt-key "secret"
+.B parch-backup restore ~/Backups/backup-2026-08-02-13-30-00-ahkfe.pbar --decrypt
 
 .SH SEE ALSO
 .BR pbar (5),

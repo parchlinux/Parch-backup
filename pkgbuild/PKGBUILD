@@ -7,10 +7,12 @@ pkgdesc="Comprehensive backup and restore application for Parch Linux"
 arch=('x86_64' 'aarch64')
 url="https://github.com/parchlinux/parch-backup"
 license=('GPL-3.0-or-later')
-depends=('gcc-libs' 'gtk4' 'libadwaita')
+depends=('gcc-libs' 'gtk4>=4.12' 'libadwaita>=1.7' 'vte4>=0.84')
 optdepends=(
     'paru: AUR package backup support (recommended)'
     'yay: Alternative AUR package backup support'
+    'polkit: administrator approval for package and Wi-Fi restore'
+    'networkmanager: Wi-Fi profile backup and restore'
     'flatpak: Flatpak application backup support'
 )
 makedepends=('cargo' 'git')
@@ -19,19 +21,19 @@ sha256sums=('SKIP')
 
 prepare() {
   cd "$srcdir/$pkgname"
-  cargo fetch --locked --target "$CARCH-unknown-linux-gnu" || cargo fetch
+  cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
 }
 
 build() {
   cd "$srcdir/$pkgname"
   export RUSTUP_TOOLCHAIN=stable
   export CARGO_TARGET_DIR=target
-  cargo build --frozen --release --all-targets || cargo build --release
+  cargo build --frozen --release --features gui
 }
 
 check() {
   cd "$srcdir/$pkgname"
-  cargo test --frozen || cargo test
+  cargo test --frozen --features gui
 }
 
 package() {

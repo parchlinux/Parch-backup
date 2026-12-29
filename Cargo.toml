@@ -6,31 +6,51 @@ default-run = "parch-backup"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
+[features]
+gui = ["dep:gtk4", "dep:libadwaita", "dep:vte4"]
+
 [dependencies]
 aes-gcm = "0.10.3"
 argon2 = "0.5.3"
 chrono = "0.4.38"
+ciborium = "0.2.2"
 clap = { version = "4.5.4", features = ["derive"] }
+crossbeam-channel = "0.5.13"
 ctrlc = "3.4.4"
 dialoguer = "0.11.0"
 flate2 = "1.0.30"
+futures-util = "0.3"
 hkdf = "0.12.4"
+libc = "0.2"
+mdns-sd = "0.13"
+quinn = "0.11"
 rand = "0.8.5"
+rcgen = "0.13"
 regex = { version = "1.10.5", features = ["use_std"] }
+rustls = "0.23"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10.8"
 tar = "0.4.41"
+tempfile = "3.10.1"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "time", "sync", "macros"] }
 walkdir = "2.5.0"
-crossbeam-channel = "0.5.13"
+x25519-dalek = { version = "2.0", features = ["getrandom"] }
 
 [dependencies.gtk4]
-version = "0.9"
+optional = true
+version = "0.11"
 features = ["v4_12"]
 
 [dependencies.libadwaita]
-version = "0.7"
-features = ["v1_5"]
+optional = true
+version = "0.9"
+features = ["v1_7"]
+
+[dependencies.vte4]
+optional = true
+version = "0.10"
+features = ["v0_84"]
 
 [lib]
 name = "parch_backup"
@@ -43,6 +63,7 @@ path = "src/main.rs"
 [[bin]]
 name = "parch-backup-gui"
 path = "src/bin/parch-backup-gui.rs"
+required-features = ["gui"]
 
 
 [profile.release]

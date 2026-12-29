@@ -102,6 +102,13 @@ impl PbarHeader {
         let mut flags_bytes = [0u8; 2];
         reader.read_exact(&mut flags_bytes)?;
         let feature_flags = u16::from_be_bytes(flags_bytes);
+        let supported = FLAG_IS_ENCRYPTED | FLAG_IS_COMPRESSED | FLAG_ENCRYPTED_MANIFEST;
+        if version != PBAR_VERSION || feature_flags & !supported != 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "Unsupported backup format",
+            ));
+        }
 
         let mut salt = [0u8; 16];
         reader.read_exact(&mut salt)?;
