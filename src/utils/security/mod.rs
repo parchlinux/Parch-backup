@@ -38,7 +38,13 @@ pub fn encrypt_file<P: AsRef<Path>>(file_path: P, key: &[u8]) -> Result<(), Cryp
 
     let nonce = GenericArray::from_slice(b"unique nonce"); // 12-bytes; unique per message
     let ciphertext = cipher
-        .encrypt(nonce, Payload { msg: &data, aad: b"" })
+        .encrypt(
+            nonce,
+            Payload {
+                msg: &data,
+                aad: b"",
+            },
+        )
         .map_err(|_| CryptoError::Encryption)?;
 
     fs::write(file_path.as_ref(), &ciphertext).map_err(CryptoError::FileWrite)?;
@@ -52,7 +58,13 @@ pub fn decrypt_file<P: AsRef<Path>>(file_path: P, key: &[u8]) -> Result<Vec<u8>,
     let cipher = Aes256Gcm::new(GenericArray::from_slice(&derived_key));
     let nonce = GenericArray::from_slice(b"unique nonce");
     let plaintext = cipher
-        .decrypt(nonce, Payload { msg: &data, aad: b"" })
+        .decrypt(
+            nonce,
+            Payload {
+                msg: &data,
+                aad: b"",
+            },
+        )
         .map_err(|_| CryptoError::Decryption)?;
     Ok(plaintext)
 }

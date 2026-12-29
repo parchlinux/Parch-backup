@@ -1,5 +1,12 @@
 # Parch Backup TODO
 
+## Completed
+- [x] Saved Wi-Fi network backup (`wifib/networks.json`, memory-only, no plaintext temp file)
+- [x] ParchBeam LAN transfer (mDNS discovery, QUIC transport, X25519 + SAS pairing)
+- [x] Beam GUI page with embedded VTE terminal in an `Adw::BottomSheet`
+- [x] Native SAS pairing dialog and post-receive "Restore now?" prompt
+- [x] Privilege helper for root-gated operations (Wi-Fi export, restore)
+
 ## Version 0.2.0
 [ ] Multi-threaded Zstd compression (tar.zst) integration
 [ ] 1-Click Gamer Preset (Steam, Lutris, Heroic, MangoHud)

@@ -14,7 +14,10 @@ pub fn derive_argon2_key(passphrase: &[u8], salt: &[u8; 16]) -> io::Result<[u8; 
     Ok(key)
 }
 
-pub fn derive_chunk_nonce(base_nonce: &[u8; 12], chunk_index: u64) -> GenericArray<u8, aes_gcm::aead::consts::U12> {
+pub fn derive_chunk_nonce(
+    base_nonce: &[u8; 12],
+    chunk_index: u64,
+) -> GenericArray<u8, aes_gcm::aead::consts::U12> {
     let mut nonce = *base_nonce;
     let idx_bytes = chunk_index.to_be_bytes();
     for i in 0..8 {
@@ -66,8 +69,16 @@ impl<W: Write> PbarChunkWriter<W> {
             let nonce = derive_chunk_nonce(&self.base_nonce, self.chunk_index);
             let ad = construct_ad(self.chunk_index);
             let ciphertext = cipher
-                .encrypt(&nonce, Payload { msg: &self.buffer, aad: &ad })
-                .map_err(|_| io::Error::new(io::ErrorKind::Other, "AES-GCM chunk encryption failed"))?;
+                .encrypt(
+                    &nonce,
+                    Payload {
+                        msg: &self.buffer,
+                        aad: &ad,
+                    },
+                )
+                .map_err(|_| {
+                    io::Error::new(io::ErrorKind::Other, "AES-GCM chunk encryption failed")
+                })?;
 
             let chunk_len = ciphertext.len() as u32;
             self.writer.write_all(&chunk_len.to_be_bytes())?;
@@ -95,7 +106,8 @@ impl<W: Write> Write for PbarChunkWriter<W> {
         while written < buf.len() {
             let space = CHUNK_SIZE - self.buffer.len();
             let to_copy = (buf.len() - written).min(space);
-            self.buffer.extend_from_slice(&buf[written..written + to_copy]);
+            self.buffer
+                .extend_from_slice(&buf[written..written + to_copy]);
             written += to_copy;
 
             if self.buffer.len() == CHUNK_SIZE {
@@ -143,16 +155,25 @@ impl<R: Read> PbarChunkReader<R> {
 
         if let Some(ref cipher) = self.cipher {
             let mut len_bytes = [0u8; 4];
-            match self.reader.read_exact(&mut len_bytes) {
-                Ok(_) => {},
-                Err(ref e) if e.kind() == io::ErrorKind::UnexpectedEof => {
-                    self.eof = true;
-                    return Ok(false);
+            loop {
+                match self.reader.read(&mut len_bytes[..1]) {
+                    Ok(0) => {
+                        self.eof = true;
+                        return Ok(false);
+                    }
+                    Ok(_) => break,
+                    Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                    Err(error) => return Err(error),
                 }
-                Err(e) => return Err(e),
             }
-
+            self.reader.read_exact(&mut len_bytes[1..])?;
             let chunk_len = u32::from_be_bytes(len_bytes) as usize;
+            if !(17..=CHUNK_SIZE + 16).contains(&chunk_len) {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "Invalid archive chunk size",
+                ));
+            }
             let mut ciphertext = vec![0u8; chunk_len];
             self.reader.read_exact(&mut ciphertext)?;
 
@@ -160,8 +181,19 @@ impl<R: Read> PbarChunkReader<R> {
             let ad = construct_ad(self.chunk_index);
 
             let plaintext = cipher
-                .decrypt(&nonce, Payload { msg: &ciphertext, aad: &ad })
-                .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "AES-GCM decryption failed or bad password/tag"))?;
+                .decrypt(
+                    &nonce,
+                    Payload {
+                        msg: &ciphertext,
+                        aad: &ad,
+                    },
+                )
+                .map_err(|_| {
+                    io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        "AES-GCM decryption failed or bad password/tag",
+                    )
+                })?;
 
             self.buffer = plaintext;
             self.buffer_offset = 0;
@@ -184,6 +216,9 @@ impl<R: Read> PbarChunkReader<R> {
 
 impl<R: Read> Read for PbarChunkReader<R> {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        if buf.is_empty() {
+            return Ok(0);
+        }
         if self.buffer_offset >= self.buffer.len() {
             if !self.read_next_chunk()? {
                 return Ok(0);
@@ -192,7 +227,8 @@ impl<R: Read> Read for PbarChunkReader<R> {
 
         let available = self.buffer.len() - self.buffer_offset;
         let to_read = buf.len().min(available);
-        buf[..to_read].copy_from_slice(&self.buffer[self.buffer_offset..self.buffer_offset + to_read]);
+        buf[..to_read]
+            .copy_from_slice(&self.buffer[self.buffer_offset..self.buffer_offset + to_read]);
         self.buffer_offset += to_read;
         Ok(to_read)
     }

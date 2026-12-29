@@ -9,9 +9,15 @@ pub fn collect_system_info() -> SystemInfo {
     if let Ok(content) = fs::read_to_string("/etc/os-release") {
         for line in content.lines() {
             if line.starts_with("NAME=") {
-                distro = line.trim_start_matches("NAME=").trim_matches('"').to_string();
+                distro = line
+                    .trim_start_matches("NAME=")
+                    .trim_matches('"')
+                    .to_string();
             } else if line.starts_with("VERSION_ID=") {
-                release = line.trim_start_matches("VERSION_ID=").trim_matches('"').to_string();
+                release = line
+                    .trim_start_matches("VERSION_ID=")
+                    .trim_matches('"')
+                    .to_string();
             }
         }
     }
