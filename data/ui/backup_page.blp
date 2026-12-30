@@ -1,0 +1,132 @@
+using Gtk 4.0;
+using Adw 1;
+
+Adw.PreferencesPage backup_page {
+  Adw.PreferencesGroup {
+    title: _("Include in backup");
+    description: _("Choose the items to store in your new .pbar archive");
+
+    Adw.SwitchRow switch_apps {
+      title: _("Installed apps");
+      subtitle: _("Explicit Arch package names");
+      active: true;
+    }
+
+    Adw.SwitchRow switch_home {
+      title: _("Home files");
+      subtitle: _("All home files");
+      active: true;
+
+      [suffix]
+      Button home_wizard_btn {
+        label: _("Select");
+        valign: center;
+      }
+    }
+
+    Adw.SwitchRow switch_flatpak {
+      title: _("Flatpak apps");
+      subtitle: _("Application references, remotes, and install scope");
+    }
+
+    Adw.SwitchRow switch_keys {
+      title: _("SSH and GPG keys");
+      subtitle: _("~/.ssh and ~/.gnupg folders");
+    }
+
+    Adw.SwitchRow switch_networks {
+      title: _("Saved Wi-Fi networks");
+      subtitle: _("Requires administrator approval");
+      active: false;
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Save backup");
+
+    Adw.ActionRow dest_row {
+      title: _("Destination folder");
+      subtitle: "~/Backups";
+      use-markup: false;
+
+      [suffix]
+      Button open_dest_btn {
+        icon-name: "folder-open-symbolic";
+        tooltip-text: _("Open destination folder");
+        valign: center;
+
+        styles [
+          "flat",
+        ]
+      }
+
+      [suffix]
+      Button dest_button {
+        label: _("Choose");
+        valign: center;
+      }
+    }
+
+    Adw.SwitchRow encrypt_switch {
+      title: _("Encrypt backup");
+      subtitle: _("Protect files with a password (AES-256-GCM)");
+      active: false;
+    }
+
+    Adw.PasswordEntryRow password_entry {
+      title: _("Backup password");
+      visible: false;
+    }
+
+    Adw.EntryRow exclude_entry {
+      title: _("Skip folders (comma separated)");
+    }
+  }
+}
+
+Box backup_dock {
+  orientation: vertical;
+  spacing: 10;
+
+  styles [
+    "action-dock",
+  ]
+
+  Box backup_status_panel {
+    orientation: vertical;
+    spacing: 6;
+    visible: false;
+
+    ProgressBar backup_progress {}
+
+    Label backup_status {
+      xalign: 0;
+      wrap: true;
+      selectable: true;
+
+      styles [
+        "caption",
+      ]
+    }
+  }
+
+  Box {
+    orientation: horizontal;
+    spacing: 8;
+    halign: end;
+
+    Button cancel_backup_btn {
+      label: _("Cancel backup");
+      visible: false;
+    }
+
+    Button start_backup_btn {
+      label: _("Create backup");
+
+      styles [
+        "suggested-action",
+        "pill",
+      ]
+    }
+  }
+}

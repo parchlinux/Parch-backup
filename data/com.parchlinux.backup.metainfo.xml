@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.parchlinux.backup</id>
+
+  <name>Parch Backup</name>
+  <summary>Back up, restore, and transfer files, apps, keys, and Wi-Fi profiles</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <developer id="com.parchlinux">
+    <name>Parch Linux Team</name>
+  </developer>
+
+  <description>
+    <p>
+      Parch Backup is a backup and restore utility for Parch Linux and Arch-based systems.
+      It packages home files, explicit Arch packages, Flatpak applications, SSH and GPG keys,
+      and saved NetworkManager Wi-Fi profiles into a single .pbar container archive.
+    </p>
+    <ul>
+      <li>Streaming AES-256-GCM encryption with Argon2id key derivation</li>
+      <li>Integrity verification and archive content preview before restoring</li>
+      <li>Skips local or unavailable packages with warnings instead of aborting restore</li>
+      <li>Resumable archive transfer over SSH using rsync</li>
+      <li>Native GTK4 and Libadwaita desktop app alongside a full CLI</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">com.parchlinux.backup.desktop</launchable>
+
+  <provides>
+    <binary>parch-backup</binary>
+    <binary>parch-backup-gui</binary>
+    <mediatype>application/x-pbar</mediatype>
+  </provides>
+
+  <url type="homepage">https://parchlinux.com</url>
+  <url type="bugtracker">https://github.com/parchlinux/parch-backup/issues</url>
+  <url type="vcs-browser">https://github.com/parchlinux/parch-backup</url>
+
+  <content_rating type="oars-1.1"/>
+
+  <categories>
+    <category>Utility</category>
+    <category>Archiving</category>
+  </categories>
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+
+  <releases>
+    <release version="0.1.0" date="2026-12-30">
+      <description>
+        <p>Initial release with Libadwaita and Blueprint interface, .pbar container format, Wi-Fi profile backup, and rsync over SSH transfer.</p>
+      </description>
+    </release>
+  </releases>
+</component>

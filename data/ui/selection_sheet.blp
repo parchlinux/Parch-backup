@@ -1,0 +1,105 @@
+using Gtk 4.0;
+using Adw 1;
+
+Box selection_sheet_box {
+  orientation: vertical;
+  width-request: 340;
+  height-request: 520;
+
+  Box {
+    orientation: horizontal;
+    spacing: 8;
+    margin-start: 12;
+    margin-end: 12;
+    margin-top: 8;
+    margin-bottom: 8;
+
+    styles [
+      "toolbar",
+    ]
+
+    Label {
+      label: _("Choose files and folders");
+      halign: start;
+      hexpand: true;
+
+      styles [
+        "heading",
+      ]
+    }
+
+    Button apply_btn {
+      label: _("Apply");
+
+      styles [
+        "suggested-action",
+      ]
+    }
+
+    Button close_btn {
+      icon-name: "window-close-symbolic";
+      tooltip-text: _("Close file selection");
+    }
+  }
+
+  ScrolledWindow {
+    vexpand: true;
+
+    child: Adw.PreferencesPage {
+      Adw.PreferencesGroup home_group {
+        title: _("Home folders");
+      }
+
+      Adw.PreferencesGroup custom_group {
+        title: _("Custom files and folders");
+        description: _("Add specific paths from disk");
+
+        Adw.ActionRow {
+          title: _("Add custom paths");
+
+          [suffix]
+          Button add_file_btn {
+            label: _("Choose file");
+            valign: center;
+          }
+
+          [suffix]
+          Button add_folder_btn {
+            label: _("Add folder");
+            valign: center;
+          }
+        }
+
+        Label selection_error {
+          xalign: 0;
+          wrap: true;
+          margin-top: 6;
+          visible: false;
+
+          styles [
+            "error",
+            "caption",
+          ]
+        }
+      }
+
+      Adw.PreferencesGroup {
+        Box {
+          orientation: horizontal;
+          spacing: 10;
+          halign: center;
+          margin-top: 6;
+          margin-bottom: 6;
+
+          Button select_all_btn {
+            label: _("Select All");
+          }
+
+          Button clear_all_btn {
+            label: _("Clear All");
+          }
+        }
+      }
+    };
+  }
+}

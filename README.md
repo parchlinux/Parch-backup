@@ -1,8 +1,22 @@
-# Parch Backup
+<p align="center">
+  <img src="assets/parch-backup.svg" width="96" height="96" alt="Parch Backup icon" />
+</p>
 
-Back up home files, installed apps, SSH and GPG keys, and saved Wi-Fi networks on Parch Linux. Use the desktop app or the CLI.
+<h1 align="center">Parch Backup</h1>
 
-## Backup and restore
+<p align="center">
+  Back up, restore, and transfer home files, installed apps, SSH/GPG keys, and saved Wi-Fi profiles on Parch Linux.
+</p>
+
+## Features
+
+- **`.pbar` container format** with streaming chunked AES-256-GCM encryption and Argon2id key derivation
+- **Packages & Flatpaks** via `paru`, `yay`, or `pacman` (plus Flatpak ref, remote, and scope); local or unavailable packages are skipped with a warning during restore
+- **Keys & Wi-Fi profiles** (`~/.ssh`, `~/.gnupg`, and NetworkManager profiles kept in memory without plaintext temp files)
+- **Transfer over SSH** using the system `rsync` binary with automatic resume (`--partial`)
+- **GTK4 + Libadwaita + Blueprint** desktop app (`parch-backup-gui`) with responsive layout, recent backups list, archive inspection, theme selector, and keyboard shortcuts
+
+## CLI Usage
 
 ```sh
 # Save home files and prompt for a password
@@ -16,41 +30,43 @@ parch-backup restore ~/Backups/example.pbar --preview
 
 # Restore files to a separate folder
 parch-backup restore ~/Backups/example.pbar --dest ~/Recovered
+
+# Send a backup to another computer over SSH (requires rsync + openssh)
+parch-backup transfer send ~/Backups/example.pbar --host user@192.168.1.20
+
+# Receive a backup from another computer over SSH
+parch-backup transfer receive --host user@192.168.1.10 --remote-path ~/Backups/example.pbar
 ```
 
-By default, restore uses your home folder and also restores packages, Flatpaks and Wi-Fi profiles in the archive. Use `--dest` to restore files only. Existing files are kept unless you choose **Replace existing files** in the app or pass `--overwrite`. The app asks for a password when the selected archive is encrypted.
+By default, restore uses your home folder and also restores packages, Flatpaks, and Wi-Fi profiles in the archive. Use `--dest` to restore files only. Existing files are kept unless you enable **Replace existing files** in the app or pass `--overwrite`.
 
-Arch packages are reinstalled by name. Flatpak backups record the app ref, remote and installation scope. The recorded remotes must be configured on the destination. Wi-Fi operations require NetworkManager and administrator approval.
-
-## ParchBeam
-
-Use **Beam** to send an existing backup or select files and folders to package for transfer. On the other machine, choose **Receive** and compare the pairing code shown on both screens. Once the transfer finishes, you can open the archive in Restore and review your options.
+## Build & Run
 
 ```sh
-# Send an existing archive
-parch-backup beam send ~/Backups/example.pbar
+# Run the desktop app (default)
+cargo run
 
-# Send selected paths
-parch-backup beam send --files ~/Documents /mnt/drive/photos
-
-# Receive using local discovery or a direct address
-parch-backup beam receive --dest ~/Backups
-parch-backup beam receive --dest ~/Backups --peer 192.168.1.20:43331
-```
-
-Beam can resume sending the same archive after an interruption. When sending selected files, Beam prepares a temporary archive first. Use an existing backup when you need to restart the sender and resume the same archive later.
-
-## Build
-
-```sh
+# Build release binaries (CLI + GUI)
 cargo build --locked --release
-cargo build --locked --release --features gui
-cargo test --locked --features gui
+
+# Build CLI only (no GTK or Blueprint required)
+cargo build --locked --no-default-features --bin parch-backup
+
+# Run tests
+cargo test --locked
 ```
 
-The desktop build needs GTK 4.12, Libadwaita 1.7 and VTE for GTK 4 version 0.84 or later. Beam tests open local UDP and Unix sockets.
+Desktop builds require **GTK 4.12+**, **Libadwaita 1.7+**, **`blueprint-compiler`**, and **`glib-compile-resources`** (`glib2`).
 
-## TODO
+## Packaging (Arch / Parch Linux)
 
-- [ ] Supporting scheduling
-- [ ] Writing PKGBUILD
+A ready-to-use `PKGBUILD` is provided in [`pkgbuild/PKGBUILD`](pkgbuild/PKGBUILD):
+
+```sh
+cd pkgbuild
+makepkg -si
+```
+
+## License
+
+Licensed under the [GPL-3.0-or-later](LICENSE).

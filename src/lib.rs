@@ -1,12 +1,10 @@
 pub mod backup;
-pub mod beam;
 pub mod cli;
 pub mod events;
-pub mod flatpak;
 pub mod network;
+pub mod packages;
 pub mod pbar;
-pub mod pm;
-pub mod privilege;
 pub mod restore;
 pub mod system;
+pub mod transfer;
 pub mod utils;

@@ -1,9 +1,8 @@
-use parch_backup::pbar::header::{PbarHeader, PBAR_MAGIC};
-use parch_backup::pbar::manifest::{
-    ArchiveContents, ComponentInfo, HomeInfo, KeysInfo, NetworkInfo, PbarManifest, SecurityInfo,
-    SystemInfo,
+use parch_backup::pbar::{
+    derive_argon2_key, ArchiveContents, ComponentInfo, HomeInfo, KeysInfo, NetworkInfo,
+    PbarChunkReader, PbarChunkWriter, PbarHeader, PbarManifest, SecurityInfo, SystemInfo,
+    PBAR_MAGIC,
 };
-use parch_backup::pbar::stream::{derive_argon2_key, PbarChunkReader, PbarChunkWriter};
 use std::io::{Read, Write};
 
 #[test]
@@ -197,7 +196,7 @@ fn test_home_include_directory_filtering() {
     let interrupted = Arc::new(AtomicBool::new(false));
     let include_dirs = vec!["Documents".to_string()];
 
-    parch_backup::utils::compression::compress_directory(
+    parch_backup::utils::compress_directory(
         &src_home,
         &target_tar,
         Some(&include_dirs),

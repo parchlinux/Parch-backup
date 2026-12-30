@@ -12,6 +12,7 @@ pub enum BackupPhase {
     Encrypting,
     Restoring,
     ApplyingRestore,
+    Transferring,
     Done,
 }
 
@@ -25,12 +26,17 @@ pub enum ProgressEvent {
         file_name: String,
         bytes_processed: u64,
     },
+    TransferProgress {
+        fraction: Option<f64>,
+        detail: String,
+    },
     PhaseChanged(BackupPhase),
     StatusMessage(String),
     Preview {
         summary: String,
         paths: Vec<String>,
     },
+    Warning(String),
     Completed,
     Error(String),
 }

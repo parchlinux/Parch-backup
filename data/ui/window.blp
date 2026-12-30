@@ -1,0 +1,111 @@
+using Gtk 4.0;
+using Adw 1;
+
+menu primary_menu {
+  section {
+    label: _("Appearance");
+
+    item {
+      label: _("System");
+      action: "win.color-scheme";
+      target: "default";
+    }
+
+    item {
+      label: _("Light");
+      action: "win.color-scheme";
+      target: "light";
+    }
+
+    item {
+      label: _("Dark");
+      action: "win.color-scheme";
+      target: "dark";
+    }
+  }
+
+  section {
+    item {
+      label: _("Keyboard Shortcuts");
+      action: "win.show-shortcuts";
+    }
+
+    item {
+      label: _("About Parch Backup");
+      action: "win.about";
+    }
+  }
+}
+
+Adw.ApplicationWindow window {
+  title: _("Parch Backup");
+  default-width: 620;
+  default-height: 760;
+  width-request: 340;
+  height-request: 480;
+
+  Adw.Breakpoint {
+    condition ("max-width: 560sp")
+
+    setters {
+      view_switcher.visible: false;
+      window_title.visible: true;
+      view_switcher_bar.reveal: true;
+    }
+  }
+
+  content: Adw.ToastOverlay toast_overlay {
+    child: Adw.BottomSheet wizard_bottom_sheet {
+      modal: true;
+      can-close: true;
+
+      content: Adw.ToolbarView toolbar_view {
+        top-bar-style: flat;
+        bottom-bar-style: raised;
+
+        [top]
+        Adw.HeaderBar header_bar {
+          title-widget: Box {
+            halign: center;
+
+            Adw.ViewSwitcher view_switcher {
+              stack: view_stack;
+              policy: wide;
+            }
+
+            Adw.WindowTitle window_title {
+              title: _("Parch Backup");
+              visible: false;
+            }
+          };
+
+          [end]
+          MenuButton menu_button {
+            icon-name: "open-menu-symbolic";
+            tooltip-text: _("Main Menu");
+            menu-model: primary_menu;
+            primary: true;
+          }
+        }
+
+        content: Adw.ViewStack view_stack {
+          vexpand: true;
+        };
+
+        [bottom]
+        Box {
+          orientation: vertical;
+
+          Gtk.Stack footer_stack {
+            hhomogeneous: false;
+            vhomogeneous: false;
+          }
+
+          Adw.ViewSwitcherBar view_switcher_bar {
+            stack: view_stack;
+          }
+        }
+      };
+    };
+  };
+}

@@ -1,0 +1,9 @@
+/* Minimal native Libadwaita styling. Respects system theme and accent color. */
+
+.action-dock {
+  padding: 12px 18px;
+}
+
+.archive-meta {
+  font-variant-numeric: tabular-nums;
+}

@@ -2,10 +2,11 @@
 
 ## Completed
 - [x] Saved Wi-Fi network backup (`wifib/networks.json`, memory-only, no plaintext temp file)
-- [x] ParchBeam LAN transfer (mDNS discovery, QUIC transport, X25519 + SAS pairing)
-- [x] Beam GUI page with embedded VTE terminal in an `Adw::BottomSheet`
-- [x] Native SAS pairing dialog and post-receive "Restore now?" prompt
 - [x] Privilege helper for root-gated operations (Wi-Fi export, restore)
+- [x] Minimal monochrome Parch Linux SVG icon
+- [x] GTK4 + Libadwaita + Blueprint desktop UI with responsive layout
+- [x] Resumable backup transfer via `rsync` over SSH
+- [x] AppStream metadata, man pages, GPL-3.0 license, and `PKGBUILD`
 
 ## Version 0.2.0
 [ ] Multi-threaded Zstd compression (tar.zst) integration

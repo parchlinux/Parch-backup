@@ -1,45 +1,54 @@
-.TH PARCH-BACKUP 1 "August 2026" "v0.1.0" "User Commands"
+.TH PARCH-BACKUP 1 "December 2026" "v0.1.0" "User Commands"
 .SH NAME
-parch-backup \- Comprehensive backup and restore utility for Parch Linux and Arch-based systems
+parch-backup \- Back up, restore, and transfer files, packages, keys, and Wi-Fi profiles on Parch Linux
 .SH SYNOPSIS
 .B parch-backup
-.RB [ backup | restore ]
+.RB [ backup | restore | transfer ]
 [\fIOPTIONS\fR]
 .br
 .B parch-backup-gui
 .SH DESCRIPTION
 .B parch-backup
-is a backup and restore solution designed specifically for Arch-based Linux distributions, with native integration for Parch Linux. It collects system packages (via paru, yay, or pacman), Flatpak applications, user home directory dotfiles, GPG keys, and SSH keys into a high-performance, secure \fB.pbar\fR container file.
+is a backup and restore solution for Arch-based Linux distributions, with native integration for Parch Linux. It collects system packages (via paru, yay, or pacman), Flatpak applications, user home directory dotfiles, GPG keys, SSH keys, and saved NetworkManager Wi-Fi profiles into a secure \fB.pbar\fR container file.
 
-The application includes both a Command Line Interface (\fBparch-backup\fR) and a GTK4 / Libadwaita Graphical User Interface (\fBparch-backup-gui\fR) adhering to GNOME Human Interface Guidelines (HIG) with responsive mobile layout support.
+The application includes both a Command Line Interface (\fBparch-backup\fR) and a GTK4 / Libadwaita Graphical User Interface (\fBparch-backup-gui\fR) built with Blueprint.
 
 .SH COMMANDS
 .TP
 .B backup
-Initiate system backup and generate a \fB.pbar\fR archive.
+Create a system backup and generate a \fB.pbar\fR archive.
 .TP
 .B restore
-Extract and restore system state from a \fB.pbar\fR archive.
+Verify, preview, or restore system state from a \fB.pbar\fR archive. Unavailable or local-only packages are skipped with a warning instead of failing the restore.
+.TP
+.B transfer
+Send or receive \fB.pbar\fR archives over SSH using \fBrsync\fR with automatic resume (\fB\-\-partial\fR).
 
 .SH BACKUP OPTIONS
 .TP
 .BI \-\-archive\-path " PATH"
-Destination directory or file path for the output archive. Defaults to \fB~/Backups\fR.
+Destination directory for the output archive. Defaults to \fB~/Backups\fR.
 .TP
 .B \-\-apps
 Include explicit package list (\fBparu\fR, \fByay\fR, or \fBpacman\fR).
 .TP
 .B \-\-home
-Include user home directory dotfiles and configuration files.
+Include user home directory dotfiles and files.
+.TP
+.BI \-\-include\-dir " DIRS..."
+Selected subdirectories or files inside home to include in the backup.
 .TP
 .BI \-\-exclude\-dir " DIRS..."
 Space-separated list of directories relative to home to exclude from backup.
 .TP
 .B \-\-flatpak
-Include list of installed Flatpak application IDs.
+Include list of installed Flatpak application refs, remotes, and scopes.
 .TP
 .B \-\-keys
-Include GPG (\fB~/.gnupg\fR) and SSH (\fB~/.ssh\fR) security key pairs.
+Include GPG (\fB~/.gnupg\fR) and SSH (\fB~/.ssh\fR) key folders.
+.TP
+.B \-\-networks
+Include saved Wi-Fi profiles from NetworkManager (requires polkit).
 .TP
 .B \-\-encrypt
 Enable Argon2id key derivation and AES-256-GCM chunked AEAD streaming encryption.
@@ -57,29 +66,42 @@ Enable stream decryption for encrypted archives.
 .TP
 .BI \-\-decrypt\-key " KEY"
 Passphrase for decrypting the archive.
-
 .TP
 .BI \-\-dest " PATH"
 Restore files to this folder without installing packages or importing Wi-Fi profiles.
 .TP
 .B \-\-overwrite
-Replace files in the destination.
+Replace existing files in the destination.
 .TP
 .B \-\-preview
 Verify the archive and list the files without restoring.
+
+.SH TRANSFER OPTIONS
+.TP
+.B send \fIARCHIVE_PATH\fR \-\-host \fIUSER@HOST\fR [\-\-remote\-path \fIPATH\fR] [\-\-port \fIPORT\fR]
+Push a local \fB.pbar\fR archive to a remote host over SSH via \fBrsync\fR.
+.TP
+.B receive \-\-host \fIUSER@HOST\fR [\-\-remote\-path \fIPATH\fR] [\-\-dest \fIPATH\fR] [\-\-port \fIPORT\fR]
+Pull a \fB.pbar\fR archive or folder from a remote host over SSH via \fBrsync\fR.
+
 .SH EXAMPLES
 .TP
-Perform complete encrypted system backup to ~/Backups:
+Complete encrypted backup to ~/Backups:
 .B parch-backup backup --apps --home --flatpak --keys --encrypt
 .TP
 Restore from an encrypted .pbar archive:
-.B parch-backup restore ~/Backups/backup-2026-08-02-13-30-00-ahkfe.pbar --decrypt
+.B parch-backup restore ~/Backups/backup-2026-12-30.pbar --decrypt
+.TP
+Send a backup to another computer over SSH:
+.B parch-backup transfer send ~/Backups/backup-2026-12-30.pbar --host user@192.168.1.20
 
 .SH SEE ALSO
 .BR pbar (5),
 .BR pacman (8),
 .BR paru (8),
-.BR flatpak (1)
+.BR flatpak (1),
+.BR rsync (1),
+.BR ssh (1)
 
 .SH AUTHORS
 Parch Linux Development Team <https://parchlinux.com>

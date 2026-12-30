@@ -35,13 +35,9 @@ timeline
   - [ ] **Backup Preferences Page**: `AdwSwitchRow` for Apps, Flatpaks, Home, Keys; Destination Folder chooser; Password Entry row.
   - [ ] **Restore Page**: Archive File Selector, Password Entry (shown if `PBAR` header is encrypted), Restore Action button.
   - [ ] **Live Progress Overlay**: Real-time progress bar (`GtkProgressBar`), status labels, and cancellation support.
-- **ParchBeam Migration (v0.1) — delivered**:
+- **Wi-Fi & Privilege Elevation (v0.1)**:
   - [x] Saved Wi-Fi network backup via `nmcli` export, stored in-memory as `wifib/networks.json` (no plaintext temp file).
-  - [x] ParchBeam LAN transfer: mDNS discovery (`mdns-sd`), QUIC transport (`quinn` + `rustls`), X25519 + SAS pairing.
-  - [x] Beam view (`PreferencesPage`) with Send/Receive mode switch, archive picker, destination, port, and peer fields.
-  - [x] Embedded VTE terminal in an `Adw::BottomSheet` streaming the beam child process output.
-  - [x] Native SAS pairing dialog and post-receive "Restore now?" flow driving the restore page.
-  - [x] Privilege helper (`src/privilege/`) for root-gated Wi-Fi export and restore operations.
+  - [x] Privilege elevation helper (`pkexec`) for root-gated Wi-Fi export and restore operations.
 
 ---
 

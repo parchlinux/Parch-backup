@@ -3,19 +3,21 @@
 pkgname=parch-backup
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="Comprehensive backup and restore application for Parch Linux"
+pkgdesc="Back up, restore, and transfer files, packages, Flatpaks, keys, and Wi-Fi profiles on Parch Linux"
 arch=('x86_64' 'aarch64')
 url="https://github.com/parchlinux/parch-backup"
 license=('GPL-3.0-or-later')
-depends=('gcc-libs' 'gtk4>=4.12' 'libadwaita>=1.7' 'vte4>=0.84')
+depends=('gcc-libs' 'gtk4>=4.12' 'libadwaita>=1.7')
 optdepends=(
     'paru: AUR package backup support (recommended)'
     'yay: Alternative AUR package backup support'
     'polkit: administrator approval for package and Wi-Fi restore'
     'networkmanager: Wi-Fi profile backup and restore'
     'flatpak: Flatpak application backup support'
+    'rsync: transfer backups over SSH'
+    'openssh: SSH transport for rsync transfers'
 )
-makedepends=('cargo' 'git')
+makedepends=('cargo' 'git' 'blueprint-compiler' 'glib2')
 source=("$pkgname::git+$url.git#branch=main")
 sha256sums=('SKIP')
 
@@ -28,31 +30,27 @@ build() {
   cd "$srcdir/$pkgname"
   export RUSTUP_TOOLCHAIN=stable
   export CARGO_TARGET_DIR=target
-  cargo build --frozen --release --features gui
+  cargo build --frozen --release
 }
 
 check() {
   cd "$srcdir/$pkgname"
-  cargo test --frozen --features gui
+  cargo test --frozen
 }
 
 package() {
   cd "$srcdir/$pkgname"
 
-  # Install Binaries
   install -Dm755 "target/release/parch-backup" "$pkgdir/usr/bin/parch-backup"
   install -Dm755 "target/release/parch-backup-gui" "$pkgdir/usr/bin/parch-backup-gui"
 
-  # Install Desktop Launcher
   install -Dm644 "data/com.parchlinux.backup.desktop" "$pkgdir/usr/share/applications/com.parchlinux.backup.desktop"
-
-  # Install Application Icon
+  install -Dm644 "data/com.parchlinux.backup.metainfo.xml" "$pkgdir/usr/share/metainfo/com.parchlinux.backup.metainfo.xml"
   install -Dm644 "data/icons/hicolor/scalable/apps/com.parchlinux.backup.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/com.parchlinux.backup.svg"
-
-  # Install MIME Database Info for .pbar
   install -Dm644 "data/com.parchlinux.backup.xml" "$pkgdir/usr/share/mime/packages/com.parchlinux.backup.xml"
 
-  # Install Man Pages
   install -Dm644 "docs/parch-backup.1" "$pkgdir/usr/share/man/man1/parch-backup.1"
   install -Dm644 "docs/pbar.5" "$pkgdir/usr/share/man/man5/pbar.5"
+
+  install -Dm644 "LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

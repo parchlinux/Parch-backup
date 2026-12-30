@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/com/parchlinux/backup">
+    <file preprocess="xml-stripblanks">ui/window.ui</file>
+    <file preprocess="xml-stripblanks">ui/backup_page.ui</file>
+    <file preprocess="xml-stripblanks">ui/restore_page.ui</file>
+    <file preprocess="xml-stripblanks">ui/transfer_page.ui</file>
+    <file preprocess="xml-stripblanks">ui/selection_sheet.ui</file>
+    <file preprocess="xml-stripblanks">ui/preview_dialog.ui</file>
+    <file preprocess="xml-stripblanks">ui/shortcuts.ui</file>
+    <file>style.css</file>
+  </gresource>
+</gresources>

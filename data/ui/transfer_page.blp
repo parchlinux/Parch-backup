@@ -1,0 +1,169 @@
+using Gtk 4.0;
+using Adw 1;
+
+Adw.PreferencesPage transfer_page {
+  Adw.PreferencesGroup rsync_missing_group {
+    visible: false;
+
+    Adw.ActionRow {
+      title: _("rsync is not installed");
+      subtitle: _("Install rsync and openssh to transfer backups over SSH");
+
+      [prefix]
+      Image {
+        icon-name: "dialog-warning-symbolic";
+
+        styles [
+          "warning",
+        ]
+      }
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Transfer direction");
+    description: _("Uses rsync over SSH with automatic resume on interruption");
+
+    Box {
+      orientation: horizontal;
+      halign: center;
+
+      styles [
+        "linked",
+      ]
+
+      ToggleButton send_toggle {
+        label: _("Send");
+        active: true;
+      }
+
+      ToggleButton recv_toggle {
+        label: _("Receive");
+        group: send_toggle;
+      }
+    }
+  }
+
+  Adw.PreferencesGroup send_group {
+    title: _("Send a backup over SSH");
+
+    Adw.ActionRow send_archive_row {
+      title: _("Backup file");
+      subtitle: _("No file selected");
+      use-markup: false;
+
+      [suffix]
+      Button send_archive_btn {
+        label: _("Choose file");
+        valign: center;
+      }
+    }
+
+    Adw.EntryRow send_host_row {
+      title: _("Remote host (e.g. user@192.168.1.20)");
+    }
+
+    Adw.EntryRow send_remote_path_row {
+      title: _("Remote folder");
+      text: "~/Backups/";
+    }
+
+    Adw.SpinRow send_port_row {
+      title: _("SSH port");
+
+      adjustment: Adjustment {
+        lower: 1;
+        upper: 65535;
+        step-increment: 1;
+        page-increment: 10;
+        value: 22;
+      };
+    }
+  }
+
+  Adw.PreferencesGroup recv_group {
+    title: _("Receive a backup over SSH");
+    visible: false;
+
+    Adw.EntryRow recv_host_row {
+      title: _("Remote host (e.g. user@192.168.1.10)");
+    }
+
+    Adw.EntryRow recv_remote_path_row {
+      title: _("Remote backup file or folder");
+      text: "~/Backups/";
+    }
+
+    Adw.ActionRow recv_dest_row {
+      title: _("Local destination folder");
+      subtitle: "~/Backups";
+      use-markup: false;
+
+      [suffix]
+      Button recv_dest_btn {
+        label: _("Choose");
+        valign: center;
+      }
+    }
+
+    Adw.SpinRow recv_port_row {
+      title: _("SSH port");
+
+      adjustment: Adjustment {
+        lower: 1;
+        upper: 65535;
+        step-increment: 1;
+        page-increment: 10;
+        value: 22;
+      };
+    }
+  }
+}
+
+Box transfer_dock {
+  orientation: vertical;
+  spacing: 10;
+
+  styles [
+    "action-dock",
+  ]
+
+  Box transfer_status_panel {
+    orientation: vertical;
+    spacing: 6;
+    visible: false;
+
+    ProgressBar transfer_progress {}
+
+    Label transfer_status {
+      xalign: 0;
+      wrap: true;
+      selectable: true;
+
+      styles [
+        "caption",
+        "archive-meta",
+      ]
+    }
+  }
+
+  Box {
+    orientation: horizontal;
+    spacing: 8;
+    halign: end;
+
+    Button cancel_transfer_btn {
+      label: _("Cancel transfer");
+      visible: false;
+    }
+
+    Button start_transfer_btn {
+      label: _("Send backup");
+
+      styles [
+        "suggested-action",
+        "pill",
+      ]
+    }
+  }
+}

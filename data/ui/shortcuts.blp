@@ -1,0 +1,95 @@
+using Gtk 4.0;
+using Adw 1;
+
+Adw.Dialog shortcuts_dialog {
+  title: _("Keyboard Shortcuts");
+  content-width: 440;
+  content-height: 460;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      show-end-title-buttons: true;
+    }
+
+    content: Adw.PreferencesPage {
+      Adw.PreferencesGroup {
+        title: _("Navigation");
+
+        Adw.ActionRow {
+          title: _("Switch to Backup");
+
+          [suffix]
+          ShortcutLabel {
+            accelerator: "<Control>1";
+            valign: center;
+          }
+        }
+
+        Adw.ActionRow {
+          title: _("Switch to Restore");
+
+          [suffix]
+          ShortcutLabel {
+            accelerator: "<Control>2";
+            valign: center;
+          }
+        }
+
+        Adw.ActionRow {
+          title: _("Switch to Transfer");
+
+          [suffix]
+          ShortcutLabel {
+            accelerator: "<Control>3";
+            valign: center;
+          }
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Actions");
+
+        Adw.ActionRow {
+          title: _("Open backup archive");
+
+          [suffix]
+          ShortcutLabel {
+            accelerator: "<Control>o";
+            valign: center;
+          }
+        }
+
+        Adw.ActionRow {
+          title: _("Refresh recent backups");
+
+          [suffix]
+          ShortcutLabel {
+            accelerator: "<Control>r";
+            valign: center;
+          }
+        }
+
+        Adw.ActionRow {
+          title: _("Show keyboard shortcuts");
+
+          [suffix]
+          ShortcutLabel {
+            accelerator: "<Control>question";
+            valign: center;
+          }
+        }
+
+        Adw.ActionRow {
+          title: _("Quit");
+
+          [suffix]
+          ShortcutLabel {
+            accelerator: "<Control>q";
+            valign: center;
+          }
+        }
+      }
+    };
+  };
+}

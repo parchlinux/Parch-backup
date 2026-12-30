@@ -2,40 +2,35 @@
 name = "parch-backup"
 version = "0.1.0"
 edition = "2021"
-default-run = "parch-backup"
-
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+description = "Back up, restore, and transfer files, packages, Flatpaks, keys, and Wi-Fi profiles on Parch Linux"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/parchlinux/parch-backup"
+homepage = "https://parchlinux.com"
+readme = "README.md"
+keywords = ["backup", "restore", "parch", "arch", "libadwaita"]
+categories = ["command-line-utilities", "filesystem"]
+default-run = "parch-backup-gui"
 
 [features]
-gui = ["dep:gtk4", "dep:libadwaita", "dep:vte4"]
+default = ["gui"]
+gui = ["dep:gtk4", "dep:libadwaita"]
 
 [dependencies]
 aes-gcm = "0.10.3"
 argon2 = "0.5.3"
 chrono = "0.4.38"
-ciborium = "0.2.2"
 clap = { version = "4.5.4", features = ["derive"] }
 crossbeam-channel = "0.5.13"
 ctrlc = "3.4.4"
 dialoguer = "0.11.0"
 flate2 = "1.0.30"
-futures-util = "0.3"
-hkdf = "0.12.4"
 libc = "0.2"
-mdns-sd = "0.13"
-quinn = "0.11"
 rand = "0.8.5"
-rcgen = "0.13"
-regex = { version = "1.10.5", features = ["use_std"] }
-rustls = "0.23"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-sha2 = "0.10.8"
 tar = "0.4.41"
 tempfile = "3.10.1"
-tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "time", "sync", "macros"] }
 walkdir = "2.5.0"
-x25519-dalek = { version = "2.0", features = ["getrandom"] }
 
 [dependencies.gtk4]
 optional = true
@@ -46,11 +41,6 @@ features = ["v4_12"]
 optional = true
 version = "0.9"
 features = ["v1_7"]
-
-[dependencies.vte4]
-optional = true
-version = "0.10"
-features = ["v0_84"]
 
 [lib]
 name = "parch_backup"
@@ -64,7 +54,6 @@ path = "src/main.rs"
 name = "parch-backup-gui"
 path = "src/bin/parch-backup-gui.rs"
 required-features = ["gui"]
-
 
 [profile.release]
 opt-level = 3            # Optimize for speed.

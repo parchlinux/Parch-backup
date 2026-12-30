@@ -1,2 +1,7 @@
 /target
 *.tar.gz
+*.pbar
+.DS_Store
+pkgbuild/src/
+pkgbuild/pkg/
+pkgbuild/*.pkg.tar.*

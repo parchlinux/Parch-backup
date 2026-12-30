@@ -1,0 +1,134 @@
+using Gtk 4.0;
+using Adw 1;
+
+Adw.PreferencesPage restore_page {
+  Adw.PreferencesGroup {
+    title: _("Backup to restore");
+
+    Adw.ActionRow archive_row {
+      title: _("Backup file");
+      subtitle: _("No file selected");
+      use-markup: false;
+
+      [suffix]
+      Button archive_button {
+        label: _("Choose file");
+        valign: center;
+      }
+    }
+
+    Adw.ActionRow archive_info_row {
+      title: _("Archive details");
+      use-markup: false;
+      visible: false;
+
+      styles [
+        "archive-meta",
+      ]
+    }
+
+    Adw.PasswordEntryRow decrypt_password_entry {
+      title: _("Backup password");
+      visible: false;
+    }
+  }
+
+  Adw.PreferencesGroup recent_group {
+    title: _("Recent backups");
+    description: _("Archives found in ~/Backups");
+
+    [header-suffix]
+    Button refresh_recent_btn {
+      icon-name: "view-refresh-symbolic";
+      tooltip-text: _("Refresh recent backups");
+      valign: center;
+
+      styles [
+        "flat",
+      ]
+    }
+  }
+
+  Adw.PreferencesGroup {
+    title: _("Restore to");
+
+    Adw.ActionRow restore_target_row {
+      title: _("My home folder");
+      subtitle: _("Includes apps, keys, and Wi-Fi profiles");
+      use-markup: false;
+
+      [suffix]
+      Button restore_folder_btn {
+        label: _("Choose folder");
+        valign: center;
+      }
+
+      [suffix]
+      Button restore_home_btn {
+        label: _("Use home");
+        valign: center;
+        visible: false;
+      }
+    }
+
+    Adw.SwitchRow replace_files {
+      title: _("Replace existing files");
+      subtitle: _("Overwrite files that already exist in the target folder");
+    }
+  }
+}
+
+Box restore_dock {
+  orientation: vertical;
+  spacing: 10;
+
+  styles [
+    "action-dock",
+  ]
+
+  Box restore_status_panel {
+    orientation: vertical;
+    spacing: 6;
+    visible: false;
+
+    ProgressBar restore_progress {}
+
+    Label restore_status {
+      xalign: 0;
+      wrap: true;
+      selectable: true;
+
+      styles [
+        "caption",
+      ]
+    }
+  }
+
+  Box {
+    orientation: horizontal;
+    spacing: 8;
+    halign: end;
+
+    Button cancel_restore_btn {
+      label: _("Cancel restore");
+      visible: false;
+    }
+
+    Button preview_btn {
+      label: _("Check backup");
+
+      styles [
+        "pill",
+      ]
+    }
+
+    Button start_restore_btn {
+      label: _("Restore backup");
+
+      styles [
+        "suggested-action",
+        "pill",
+      ]
+    }
+  }
+}

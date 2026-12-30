@@ -1,0 +1,65 @@
+using Gtk 4.0;
+using Adw 1;
+
+Adw.Dialog preview_dialog {
+  title: _("Backup contents");
+  content-width: 520;
+  content-height: 460;
+
+  child: Adw.ToolbarView {
+    [top]
+    Adw.HeaderBar {
+      show-end-title-buttons: true;
+    }
+
+    content: Box {
+      orientation: vertical;
+      spacing: 12;
+      margin-start: 18;
+      margin-end: 18;
+      margin-top: 12;
+      margin-bottom: 18;
+
+      Label preview_summary {
+        xalign: 0;
+        wrap: true;
+        selectable: true;
+
+        styles [
+          "heading",
+        ]
+      }
+
+      Label preview_note {
+        xalign: 0;
+        wrap: true;
+        visible: false;
+
+        styles [
+          "dim-label",
+          "caption",
+        ]
+      }
+
+      Frame {
+        vexpand: true;
+
+        child: ScrolledWindow {
+          vexpand: true;
+          min-content-height: 220;
+
+          child: TextView preview_text {
+            editable: false;
+            cursor-visible: false;
+            monospace: true;
+            wrap-mode: word_char;
+            top-margin: 10;
+            bottom-margin: 10;
+            left-margin: 12;
+            right-margin: 12;
+          };
+        };
+      }
+    };
+  };
+}
